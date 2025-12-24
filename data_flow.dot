@@ -1,0 +1,38 @@
+digraph EmbabelDataFlow {
+  rankdir=TB;
+  node [shape=box, style=rounded];
+
+  subgraph cluster_user {
+    label="User Interaction";
+    UserInput [label="User Input"];
+    UserResponse [label="User Response"];
+  }
+
+  subgraph cluster_platform {
+    label="Embabel Agent Platform";
+    AgentPlatform [label="Agent Platform"];
+    GoalIdentification [label="Goal Identification"];
+    Planning [label="Planning (GOAP)"];
+    ActionExecution [label="Action Execution"];
+    ConditionEvaluation [label="Condition Evaluation"];
+  }
+
+  subgraph cluster_actions {
+    label="Actions";
+    CodeExecution [label="Code Execution"];
+    DomainModel [label="Domain Model Interaction"];
+    LLMCall [label="LLM Call"];
+  }
+
+  UserInput -> AgentPlatform;
+  AgentPlatform -> GoalIdentification;
+  GoalIdentification -> Planning;
+  Planning -> ActionExecution;
+  ActionExecution -> ConditionEvaluation;
+  ConditionEvaluation -> ActionExecution [label="Continue Plan"];
+  ActionExecution -> CodeExecution [style=dotted];
+  ActionExecution -> DomainModel [style=dotted];
+  ActionExecution -> LLMCall [style=dotted];
+  ConditionEvaluation -> AgentPlatform [label="Goal Achieved"];
+  AgentPlatform -> UserResponse;
+}
